@@ -66,6 +66,8 @@ summary .n{color:var(--accent-text)}
 .chip.r{background:var(--accent-soft);color:var(--accent-text)}
 /* home */
 .hero{max-width:1100px;margin:10px auto 0;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+.eyebrow{color:var(--accent-text);font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px}
+.eyebrow span{color:var(--text-3);font-weight:500}
 .hero h1{font-size:40px;line-height:1.1;margin:0 0 12px;font-weight:600}
 .hero p{color:var(--text-2);font-size:16px;margin:0 0 18px;max-width:520px}
 .counters{max-width:1100px;margin:26px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -253,7 +255,7 @@ function renderHome(){
   [uniq("org"),"organisations","org"],[uniq("sector"),"business sectors","sector"],[uniq("technologies")+uniq("products"),"technologies & products","technologies"],
   [uniq("methods"),"methods & frameworks","methods"],[uniq("stakeholders"),"stakeholder levels engaged","stakeholders"],[LEARN.filter(l=>l.kind!=="Specialisation module").length,"learning milestones","learning"]];
  document.getElementById("v-home").innerHTML=`
- <div class="hero"><div><h1 class="serif">Forty-plus years of systems, strategy and architecture.</h1>
+ <div class="hero"><div><div class="eyebrow">Karmaviśva · कर्मविश्व <span>· The world of work of Rajeev Arora</span></div><h1 class="serif">Forty-plus years of systems, strategy and architecture.</h1>
   <p>From MRP systems at a truck maker in 1981 to cloud, digital health and AI. Every engagement, project, technology and stakeholder, in one place you can filter, explore and trace.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="on" data-view="explore">Explore the map</button><button data-view="lineage">Trace a lineage</button><button data-view="timeline">See the timeline</button></div></div>
   <div class="preview"><canvas id="pv"></canvas><div class="cap">What is on the map: projects linked to sectors, roles and practices</div></div></div>
