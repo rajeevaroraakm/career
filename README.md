@@ -1,4 +1,6 @@
-# Rajeev Arora · Career Projects
+# Karmaviśva · कर्मविश्व
+
+The world of work of Rajeev Arora.
 
 An explorable map of four decades of enterprise architecture, IT strategy and transformation work.
 

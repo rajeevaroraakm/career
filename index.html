@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rajeev Arora · Career Projects</title>
-<meta name="description" content="Rajeev Arora: 45+ years of enterprise architecture, IT strategy and transformation across government, telecommunications, banking, defence, health and energy. Explore every project by sector, role, stakeholder, technology and scale.">
+<title>Karmaviśva · The world of work of Rajeev Arora</title>
+<meta name="description" content="Karmaviśva, the world of work of Rajeev Arora: 45+ years of enterprise architecture, IT strategy and transformation across government, telecommunications, banking, defence, health and energy. Explore every project by sector, role, stakeholder, technology and scale.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Rajeev Arora · Career Projects">
+<meta property="og:title" content="Karmaviśva · The world of work of Rajeev Arora">
 <meta property="og:description" content="45+ years of enterprise architecture, strategy and transformation: every project, explorable by sector, role, stakeholder, technology and scale.">
 <meta property="og:image" content="https://rajeevaroraakm.github.io/career/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
@@ -153,7 +153,7 @@ summary .n{color:var(--accent-text)}
 .kv>div:nth-child(odd){color:var(--text-3)}
 .muted{color:var(--text-3)}
 .og{position:fixed;inset:0;width:1200px;height:627px;background:var(--bg);display:grid;grid-template-columns:600px 600px;z-index:100}
-.og .l{padding:56px 0 0 64px}.og h1{font-size:46px;line-height:1.08;margin:0 0 16px;font-weight:600}.og .who{color:var(--accent-text);font-size:18px;font-weight:600;letter-spacing:.02em;margin-bottom:22px}
+.og .l{padding:56px 0 0 64px}.og h1{font-size:44px;line-height:1.08;margin:0 0 16px;font-weight:600}.og .who{color:var(--accent-text);font-size:18px;font-weight:600;letter-spacing:.02em;margin-bottom:22px}
 .og p{color:var(--text-2);font-size:18px;margin:0 0 28px;max-width:480px}.og .cs{display:grid;grid-template-columns:repeat(3,150px);gap:14px}
 .og .cs div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.og .cs b{display:block;font-size:30px;color:var(--accent-text);font-weight:600}.og .cs span{color:var(--text-2);font-size:13px}
 .og canvas{width:600px;height:627px}
@@ -163,7 +163,7 @@ summary .n{color:var(--accent-text)}
 </head>
 <body>
 <div class="bar">
- <div class="brand">Rajeev Arora<small>Career Projects</small></div>
+ <div class="brand">Karmaviśva <span style="font-weight:450;color:var(--text-3)">· कर्मविश्व</span><small>The world of work of Rajeev Arora</small></div>
  <span class="badge" id="viewbadge"></span>
  <nav id="nav"></nav>
  <input id="q" type="search" placeholder="Search projects, organisations, technologies…">
@@ -502,8 +502,8 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.open)return;const 
 document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("drawer").classList.remove("open")});
 if(location.hash==="#og"){const R=DATA,u=k=>new Set(R.flatMap(p=>vals(p,k))).size,f=Math.min(...R.filter(p=>!(p.engagement_type||[]).includes('Training/Internship')).map(yr));
- document.body.insertAdjacentHTML("beforeend",`<div class="og"><div class="l"><div class="who">RAJEEV ARORA</div><h1 class="serif">Four decades of systems, strategy and architecture.</h1>
- <p>Every engagement and project since ${f}: explore by sector, role, stakeholder, technology and scale.</p>
+ document.body.insertAdjacentHTML("beforeend",`<div class="og"><div class="l"><div class="who">KARMAVIŚVA · कर्मविश्व</div><h1 class="serif">The world of work of Rajeev Arora</h1>
+ <p>Four decades of systems, strategy and architecture. Every engagement and project since ${f}, explorable by sector, role, stakeholder, technology and scale.</p>
  <div class="cs"><div><b>${NOW-f}</b><span>years in IT</span></div><div><b>${R.length}</b><span>projects</span></div><div><b>${u("org")}</b><span>organisations</span></div>
  <div><b>${u("sector")}</b><span>sectors</span></div><div><b>${u("technologies")+u("products")}</b><span>technologies</span></div><div><b>${u("stakeholders")}</b><span>stakeholder levels</span></div></div></div><canvas id="ogc"></canvas></div>`);
  requestAnimationFrame(()=>drawGraph(document.getElementById("ogc"),buildGraph(["sector","role_type","practice_area","arch_type"],R,2),{mini:true,minLabel:12}));}
