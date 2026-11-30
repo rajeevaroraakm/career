@@ -176,6 +176,16 @@ summary .n{color:var(--accent-text)}
 .hero-id{display:flex;align-items:center;gap:14px;margin-bottom:14px}.hero-id .eyebrow{margin:0}
 .advhead{display:flex;gap:32px;align-items:center;max-width:1100px}
 @media (max-width:900px){.advhead{flex-direction:column;align-items:flex-start}}
+/* sectors */
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.sec:hover{border-color:var(--accent)}
+.sec h4{margin:0;font-size:16px;font-weight:600}.sec .span{color:var(--accent-text);font-variant-numeric:tabular-nums;font-size:13px;margin:2px 0 8px}
+.sec .kv{grid-template-columns:96px 1fr;font-size:12.5px;gap:4px 8px}
+.sec .big{font-size:12.5px;color:var(--text-2);margin:6px 0 0}
+@media (max-width:1600px){nav a{padding:6px 7px}}
+@media (max-width:1500px){.brand .dev{display:none}nav a{padding:6px 5px;font-size:13.5px}.bar{gap:10px}.bar input{max-width:150px}}
+@media (max-width:1300px){.bar input{display:none}}
 /* drawer */
 .drawer{position:fixed;right:0;top:56px;bottom:0;width:min(560px,100%);background:var(--surface);border-left:1px solid var(--line-2);box-shadow:var(--shadow);padding:20px 22px;overflow:auto;transform:translateX(105%);transition:transform .2s cubic-bezier(.2,.8,.2,1);z-index:40}
 .drawer.open{transform:none}
@@ -201,12 +211,13 @@ summary .n{color:var(--accent-text)}
 </head>
 <body>
 <div class="bar">
- <div class="brand"><img class="av" src="assets/rajeev-64.png" alt="Rajeev Arora" width="28" height="28">Karmaviśva <span style="font-weight:450;color:var(--text-3)">· कर्मविश्व</span><small>The world of work of Rajeev Arora</small></div>
+ <div class="brand"><img class="av" src="assets/rajeev-64.png" alt="Rajeev Arora" width="28" height="28">Karmaviśva <span class="dev" style="font-weight:450;color:var(--text-3)">· कर्मविश्व</span><small>The world of work of Rajeev Arora</small></div>
  <span class="badge" id="viewbadge"></span>
  <nav id="nav"></nav>
  <input id="q" type="search" placeholder="Search projects, organisations, technologies…">
  <span class="count" id="count"></span>
  <button id="reset" title="Clear all filters">Clear</button>
+ <button id="share" title="Copy a link to exactly this view, with its filters">🔗</button>
  <button id="theme" title="Toggle light/dark">◐</button>
 </div>
 <div class="wrap" id="wrap">
@@ -215,6 +226,7 @@ summary .n{color:var(--accent-text)}
   <section class="view" id="v-home"></section>
   <section class="view" id="v-advisory"></section>
   <section class="view" id="v-akunamedia"></section>
+  <section class="view" id="v-sectors"></section>
   <section class="view" id="v-explore"><div class="ex"><canvas id="gx"></canvas>
    <div class="hud" id="hud"></div><div class="legend" id="legend"></div><div class="tip" id="tip"></div></div></section>
   <section class="view" id="v-browse"></section>
@@ -259,10 +271,38 @@ const rows=()=>DATA.filter(p=>match(p)).sort((a,b)=>b.start.localeCompare(a.star
 const setFilter=(k,v)=>{sel[k].add(v);render()};
 
 /* ── navigation ── */
-const VIEWS=[["home","Home"],["advisory","Advisory"],["akunamedia","AkunaMedia"],["lens","Role lenses"],["explore","Explore"],["browse","Browse"],["timeline","Timeline"],["lineage","Lineage"],["learning","Learning & teaching"],["projects","Projects"]];
+const VIEWS=[["home","Home"],["advisory","Advisory"],["akunamedia","AkunaMedia"],["lens","Role lenses"],["sectors","Sectors"],["explore","Explore"],["browse","Browse"],["timeline","Timeline"],["lineage","Lineage"],["learning","Learning & teaching"],["projects","Projects"]];
 document.getElementById("nav").innerHTML=VIEWS.map(([k,l])=>`<a data-view="${k}">${l}</a>`).join("");
 const vb=document.getElementById("viewbadge");if(VIEW==="public")vb.remove();else vb.textContent="Private · includes review notes";
-function go(v){view=v;location.hash=v==="lens"&&lensKey?"lens="+lensKey:v==="akunamedia"?"akunamedia/"+akmTab:v;render()}
+function go(v){view=v;history.pushState(null,"",stateHash());render()}
+
+
+/* ── URL state: every view, lens, filter, search and year lives in the address ── */
+const SHORT={sector:"sector",org_type:"orgtype",engagement_type:"engagement",role_type:"role",advisory_governance:"ag",arch_type:"arch",practice_area:"practice",
+ stakeholders:"stakeholders",teams:"teams",program_budget:"budget",team_direct:"teamdirect",team_indirect:"teamindirect",situation:"situation",challenge:"challenge",
+ technologies:"tech",products:"product",methods:"method",org:"org",learning:"learning",product_line:"productline"};
+const LONG=Object.fromEntries(Object.entries(SHORT).map(([k,v])=>[v,k]));
+function stateHash(){
+ const base=view==="lens"&&lensKey?"lens="+lensKey:view==="akunamedia"?"akunamedia/"+akmTab:view;
+ const ps=[];FACETS.forEach(([k])=>{if(sel[k].size)ps.push(SHORT[k]+"="+[...sel[k]].map(encodeURIComponent).join("|"))});
+ if(q)ps.push("q="+encodeURIComponent(q));if(year!==null)ps.push("year="+year);
+ return "#"+base+(ps.length?"?"+ps.join("&"):"");
+}
+function readHash(){
+ const raw=decodeURIComponent(location.hash.slice(1)).length?location.hash.slice(1):"home";
+ const [base,qs]=raw.split("?");let v=base||"home";
+ if(v==="og")v="home";
+ if(v.startsWith("akunamedia")){const k=v.split("/")[1];if(k&&AKMD.tabs&&AKMD.tabs[k])akmTab=k;v="akunamedia"}
+ if(v.startsWith("lens")){const k=v.split("=")[1];if(k&&LENSDEF.lenses&&LENSDEF.lenses[k])lensKey=k;v="lens"}
+ if(!VIEWS.some(([k])=>k===v))v="home";view=v;
+ FACETS.forEach(([k])=>sel[k].clear());q="";year=null;
+ (qs||"").split("&").filter(Boolean).forEach(pair=>{const i=pair.indexOf("=");const key=pair.slice(0,i),val=pair.slice(i+1);
+  if(key==="q")q=decodeURIComponent(val).toLowerCase();else if(key==="year")year=+val;
+  else if(LONG[key])val.split("|").forEach(x=>sel[LONG[key]].add(decodeURIComponent(x)));});
+ const qi=document.getElementById("q");if(qi)qi.value=q;
+}
+addEventListener("popstate",()=>{readHash();render()});
+addEventListener("hashchange",()=>{readHash();render()});
 
 /* ── facets sidebar ── */
 function renderFacets(){
@@ -301,7 +341,7 @@ function renderHome(){
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="on" data-view="explore">Explore the map</button><button data-view="lineage">Trace a lineage</button><button data-view="timeline">See the timeline</button><button data-view="advisory">Work with me →</button></div></div>
   <div class="preview"><canvas id="pv"></canvas><div class="cap">What is on the map: projects linked to sectors, roles and practices</div></div></div>
  <div class="counters">${counters.map(([n,l,k])=>`<div class="counter" ${k?(["timeline","projects","learning"].includes(k)?`data-view="${k}"`:`data-browse="${k}"`):""}><b>${n}</b><span>${l}</span></div>`).join("")}</div>
- <div class="panels"><div class="panel"><h3>Sectors</h3>${top("sector")}</div><div class="panel"><h3>Role types</h3>${top("role_type")}</div><div class="panel"><h3>Stakeholder range</h3>${top("stakeholders")}</div>
+ <div class="panels"><div class="panel"><h3>Sectors <a data-view="sectors" style="float:right;cursor:pointer;color:var(--accent-text);text-transform:none;letter-spacing:0">All sectors →</a></h3>${top("sector")}</div><div class="panel"><h3>Role types</h3>${top("role_type")}</div><div class="panel"><h3>Stakeholder range</h3>${top("stakeholders")}</div>
   <div class="panel"><h3>Architecture types</h3>${top("arch_type")}</div><div class="panel"><h3>Practice areas</h3>${top("practice_area")}</div><div class="panel"><h3>Technologies</h3>${top("technologies")}</div>
   <div class="panel"><h3>Advisory & governance</h3>${top("advisory_governance")}</div><div class="panel"><h3>Program budget</h3>${top("program_budget")}</div><div class="panel"><h3>Team led (direct)</h3>${top("team_direct")}</div><div class="panel"><h3>Teams worked across</h3>${top("teams")}</div></div>`;
  requestAnimationFrame(()=>drawGraph(document.getElementById("pv"),buildGraph(["sector","role_type","practice_area"],R,0),{mini:true}));
@@ -527,6 +567,28 @@ function renderAkm(){
  ${body}<h3 class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-top:8px">Related projects (${rel.length})</h3><div class="list">${rel.map(card).join("")}</div>`;
 }
 
+/* ── sectors ── */
+let ssort="size";
+const BUDGET_RANK={"$150M+":5,"$50M–150M":4,"$10M–50M":3,"$1M–10M":2,"Under $1M":1};
+function renderSectors(){
+ const R=rows(),g={};R.forEach(p=>vals(p,"sector").forEach(v=>(g[v]=g[v]||[]).push(p)));
+ const top=(ps,k,n=3)=>{const c={};ps.forEach(p=>vals(p,k).forEach(v=>c[v]=(c[v]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])};
+ let items=Object.entries(g).map(([s,ps])=>({s,ps,y0:Math.min(...ps.map(yr)),y1:Math.max(...ps.map(yrEnd))}));
+ items.sort(ssort==="size"?(a,b)=>b.ps.length-a.ps.length:(a,b)=>a.y0-b.y0||b.ps.length-a.ps.length);
+ document.getElementById("v-sectors").innerHTML=activeTags()+`<div class="lenshead"><h2 class="serif">By industry sector</h2>
+ <p>Where the work happened. Click a sector to see its projects, or trace how it developed over time.</p></div>
+ <div class="lenspick"><button class="${ssort==="size"?"on":""}" data-ssort="size">Most projects first</button><button class="${ssort==="chrono"?"on":""}" data-ssort="chrono">Chronological</button></div>
+ <div class="secgrid">${items.map(({s,ps,y0,y1})=>{
+  const orgs=top(ps,"org",4),big=ps.filter(p=>(p.program_budget||[]).length).sort((a,b)=>BUDGET_RANK[b.program_budget[0]]-BUDGET_RANK[a.program_budget[0]]).slice(0,2);
+  const ag=["Advisor","Investment governance","Execution governance"].map(v=>[v,ps.filter(p=>(p.advisory_governance||[]).includes(v)).length]).filter(x=>x[1]);
+  return `<div class="sec" data-sector-go="${esc(s)}"><h4>${esc(s)}</h4><div class="span">${y0}–${y1>=NOW?"now":y1} · ${ps.length} project${ps.length>1?"s":""} · ${new Set(ps.map(p=>p.org)).size} organisation${new Set(ps.map(p=>p.org)).size>1?"s":""}</div>
+  <div class="kv"><div>Organisations</div><div>${esc(orgs.join(" · "))}</div><div>Roles</div><div>${esc(top(ps,"role_type").join(" · "))}</div>
+  <div>Architecture</div><div>${esc(top(ps,"arch_type").join(" · "))||"—"}</div><div>Stakeholders</div><div>${esc(top(ps,"stakeholders").join(" · "))||"—"}</div>
+  ${ag.length?`<div>Governance</div><div>${ag.map(([v,n])=>`${AGI[v]} ${esc(v)} ${n}`).join(" · ")}</div>`:""}</div>
+  ${big.length?`<p class="big">Largest: ${big.map(p=>`${esc(p.name.length>60?p.name.slice(0,59)+"…":p.name)} (${esc(p.program_budget[0])})`).join("; ")}</p>`:""}
+  <div class="chips" style="margin-top:8px"><span class="chip r" data-sector-go="${esc(s)}">Projects →</span><span class="chip" data-lineage="sector" data-v="${esc(s)}">Lineage →</span><span class="chip" data-lens-pick="transformation" data-sector-lens="${esc(s)}">Transformation lens →</span></div></div>`}).join("")}</div>`;
+}
+
 /* ── projects list ── */
 function renderProjects(){const R=rows();document.getElementById("v-projects").innerHTML=activeTags()+`<div class="list">${R.map(card).join("")||"<p class='muted'>No projects match. Clear a filter.</p>"}</div>`}
 
@@ -550,23 +612,30 @@ function showDetail(id){
 
 /* ── render ── */
 function render(){
+ if(location.hash!=="#og"){const h=stateHash();if(location.hash!==h)history.replaceState(null,"",h)}
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.view===view));
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+view));
- document.getElementById("wrap").classList.toggle("nofacets",["home","learning","akunamedia","advisory"].includes(view));
+ document.getElementById("wrap").classList.toggle("nofacets",["home","learning","akunamedia","advisory","sectors"].includes(view));
  document.getElementById("count").textContent=`${rows().length} of ${DATA.length} projects`;
  renderFacets();
- ({advisory:renderAdvisory,akunamedia:renderAkm,learning:renderLearning,lens:renderLens,home:renderHome,explore:renderExplore,browse:renderBrowse,timeline:renderTimeline,lineage:renderLineage,projects:renderProjects})[view]();
+ ({sectors:renderSectors,advisory:renderAdvisory,akunamedia:renderAkm,learning:renderLearning,lens:renderLens,home:renderHome,explore:renderExplore,browse:renderBrowse,timeline:renderTimeline,lineage:renderLineage,projects:renderProjects})[view]();
 }
 document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.k){t.checked?sel[t.dataset.k].add(t.value):sel[t.dataset.k].delete(t.value);render()}
  if(t.id==="link"){lin={k:t.value,v:null};render()} if(t.id==="linv"){lin.v=t.value;render()}});
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-akmtab],[data-copyakm],[data-lkind],[data-lens-pick],[data-copylens],[data-view],[data-id],[data-more],[data-lens],[data-fit],[data-tlc],[data-lineage],[data-browse],.tag,.hbar,.chip[data-k],#close,#reset,#theme");if(!t)return;
- if(t.dataset.akmtab){akmTab=t.dataset.akmtab;view="akunamedia";location.hash="akunamedia/"+akmTab;return render()}
- if(t.dataset.copyakm!==undefined){const u=location.href.split("#")[0]+"#akunamedia/"+akmTab;navigator.clipboard?.writeText(u);document.getElementById("copiedakm").textContent="Copied: "+u;return}
+ const t=e.target.closest("#share,[data-sector-go],[data-ssort],[data-akmtab],[data-copyakm],[data-lkind],[data-lens-pick],[data-copylens],[data-view],[data-id],[data-more],[data-lens],[data-fit],[data-tlc],[data-lineage],[data-browse],.tag,.hbar,.chip[data-k],#close,#reset,#theme");if(!t)return;
+ if(t.dataset.ssort){ssort=t.dataset.ssort;return render()}
+ if(t.dataset.sectorLens){sel.sector.clear();sel.sector.add(t.dataset.sectorLens);lensKey=t.dataset.lensPick;return go("lens")}
+ if(t.dataset.lineage&&t.closest(".sec")){lin={k:"sector",v:t.dataset.v};return go("lineage")}
+ if(t.dataset.sectorGo){sel.sector.clear();sel.sector.add(t.dataset.sectorGo);return go("projects")}
+
+ if(t.dataset.akmtab){akmTab=t.dataset.akmtab;return go("akunamedia")}
+ if(t.dataset.copyakm!==undefined){const u=location.href;navigator.clipboard?.writeText(u);document.getElementById("copiedakm").textContent="Copied: "+u;return}
  if(t.dataset.lkind!==undefined){lkind=t.dataset.lkind||null;return render()}
- if(t.dataset.lensPick){lensKey=t.dataset.lensPick;view="lens";location.hash="lens="+lensKey;return render()}
- if(t.dataset.copylens!==undefined){const u=location.href.split("#")[0]+"#lens="+lensKey;navigator.clipboard?.writeText(u);document.getElementById("copied").textContent="Copied: "+u;return}
+ if(t.dataset.lensPick){lensKey=t.dataset.lensPick;return go("lens")}
+ if(t.dataset.copylens!==undefined){const u=location.href;navigator.clipboard?.writeText(u);document.getElementById("copied").textContent="Copied: "+u;return}
+ if(t.id==="share"){navigator.clipboard?.writeText(location.href);t.textContent="✓";setTimeout(()=>t.textContent="🔗",1500);return}
  if(t.id==="close")return document.getElementById("drawer").classList.remove("open");
  if(t.id==="theme"){const h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";return render()}
  if(t.id==="reset"){FACETS.forEach(([k])=>sel[k].clear());year=null;q="";document.getElementById("q").value="";return render()}
@@ -592,9 +661,7 @@ if(location.hash==="#og"){const R=DATA,u=k=>new Set(R.flatMap(p=>vals(p,k))).siz
  <div class="cs"><div><b>${NOW-f}</b><span>years in IT</span></div><div><b>${R.length}</b><span>projects</span></div><div><b>${u("org")}</b><span>organisations</span></div>
  <div><b>${u("sector")}</b><span>sectors</span></div><div><b>${u("technologies")+u("products")}</b><span>technologies</span></div><div><b>${u("stakeholders")}</b><span>stakeholder levels</span></div></div></div><canvas id="ogc"></canvas></div>`);
  requestAnimationFrame(()=>drawGraph(document.getElementById("ogc"),buildGraph(["sector","role_type","practice_area","arch_type"],R,2),{mini:true,minLabel:12}));}
-view=(location.hash.slice(1)||"home");if(view==="og")view="home";
-if(view.startsWith("akunamedia")){const k=view.split("/")[1];if(k&&AKMD.tabs&&AKMD.tabs[k])akmTab=k;view="akunamedia"}
-if(view.startsWith("lens")){const k=view.split("=")[1];if(k&&LENSDEF.lenses&&LENSDEF.lenses[k])lensKey=k;view="lens"}if(!VIEWS.some(([k])=>k===view))view="home";
+readHash();
 render();
 </script>
 </body>
