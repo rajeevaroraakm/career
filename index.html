@@ -174,8 +174,8 @@ summary .n{color:var(--accent-text)}
 .av{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1.5px var(--accent);flex:none}
 .portrait{border-radius:50%;box-shadow:0 0 0 3px var(--accent),0 12px 30px -10px rgba(0,0,0,.6);flex:none}
 .hero-id{display:flex;align-items:center;gap:14px;margin-bottom:14px}.hero-id .eyebrow{margin:0}
-.advhead{display:flex;gap:32px;align-items:center;justify-content:space-between;max-width:1100px}
-@media (max-width:900px){.advhead{flex-direction:column-reverse;align-items:flex-start}}
+.advhead{display:flex;gap:32px;align-items:center;max-width:1100px}
+@media (max-width:900px){.advhead{flex-direction:column;align-items:flex-start}}
 /* drawer */
 .drawer{position:fixed;right:0;top:56px;bottom:0;width:min(560px,100%);background:var(--surface);border-left:1px solid var(--line-2);box-shadow:var(--shadow);padding:20px 22px;overflow:auto;transform:translateX(105%);transition:transform .2s cubic-bezier(.2,.8,.2,1);z-index:40}
 .drawer.open{transform:none}
@@ -498,9 +498,9 @@ function proofChip([k,v]){
 }
 function renderAdvisory(){
  const A=ADV,el=document.getElementById("v-advisory");if(!A.offers){el.innerHTML="";return}
- el.innerHTML=`<div class="advhead"><div class="lenshead"><div class="eyebrow">${esc(A.eyebrow)}</div><h2 class="serif" style="font-size:34px">${esc(A.headline)}</h2><p>${esc(A.pitch)}</p>
+ el.innerHTML=`<div class="advhead"><img class="portrait" src="assets/rajeev-512.png" alt="Rajeev Arora" width="170" height="170"><div class="lenshead"><div class="eyebrow">${esc(A.eyebrow)}</div><h2 class="serif" style="font-size:34px">${esc(A.headline)}</h2><p>${esc(A.pitch)}</p>
  <a class="cta" href="${esc(A.contact.linkedin)}" target="_blank" rel="noopener">Talk to me on LinkedIn ↗</a> <span class="muted" style="margin-left:8px">${esc(A.contact.text)}</span></div>
- <img class="portrait" src="assets/rajeev-512.png" alt="Rajeev Arora" width="170" height="170"></div>
+ </div>
  <h3 class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 10px">How I can help</h3>
  <div class="offers">${A.offers.map(o=>`<div class="panel"><h4>${esc(o.name)}</h4><p>${esc(o.what)}</p><p class="when">When: ${esc(o.when)}</p><div class="chips" style="margin-top:8px">${o.proof.map(proofChip).join("")}</div></div>`).join("")}</div>
  <h3 class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px">Ways to engage</h3>
