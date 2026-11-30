@@ -169,6 +169,13 @@ summary .n{color:var(--accent-text)}
 .eng{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
 .cta{display:inline-block;margin-top:6px;padding:9px 16px;border-radius:8px;background:var(--accent);color:#1a1206;font-weight:600;text-decoration:none}
 @media (max-width:900px){.offers,.eng{grid-template-columns:1fr}}
+/* portrait */
+.brand{display:flex;align-items:center;gap:8px}
+.av{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1.5px var(--accent);flex:none}
+.portrait{border-radius:50%;box-shadow:0 0 0 3px var(--accent),0 12px 30px -10px rgba(0,0,0,.6);flex:none}
+.hero-id{display:flex;align-items:center;gap:14px;margin-bottom:14px}.hero-id .eyebrow{margin:0}
+.advhead{display:flex;gap:32px;align-items:center;justify-content:space-between;max-width:1100px}
+@media (max-width:900px){.advhead{flex-direction:column-reverse;align-items:flex-start}}
 /* drawer */
 .drawer{position:fixed;right:0;top:56px;bottom:0;width:min(560px,100%);background:var(--surface);border-left:1px solid var(--line-2);box-shadow:var(--shadow);padding:20px 22px;overflow:auto;transform:translateX(105%);transition:transform .2s cubic-bezier(.2,.8,.2,1);z-index:40}
 .drawer.open{transform:none}
@@ -194,7 +201,7 @@ summary .n{color:var(--accent-text)}
 </head>
 <body>
 <div class="bar">
- <div class="brand">Karmaviśva <span style="font-weight:450;color:var(--text-3)">· कर्मविश्व</span><small>The world of work of Rajeev Arora</small></div>
+ <div class="brand"><img class="av" src="assets/rajeev-64.png" alt="Rajeev Arora" width="28" height="28">Karmaviśva <span style="font-weight:450;color:var(--text-3)">· कर्मविश्व</span><small>The world of work of Rajeev Arora</small></div>
  <span class="badge" id="viewbadge"></span>
  <nav id="nav"></nav>
  <input id="q" type="search" placeholder="Search projects, organisations, technologies…">
@@ -289,7 +296,7 @@ function renderHome(){
   [uniq("org"),"organisations","org"],[uniq("sector"),"business sectors","sector"],[uniq("technologies")+uniq("products"),"technologies & products","technologies"],
   [uniq("methods"),"methods & frameworks","methods"],[uniq("stakeholders"),"stakeholder levels engaged","stakeholders"],[R.filter(p=>(p.advisory_governance||[]).length).length,"advisory & governance roles","advisory_governance"],[LEARN.filter(l=>l.kind!=="Specialisation module").length,"learning milestones","learning"]];
  document.getElementById("v-home").innerHTML=`
- <div class="hero"><div><div class="eyebrow">Karmaviśva · कर्मविश्व <span>· The world of work of Rajeev Arora</span></div><h1 class="serif">Forty-plus years of systems, strategy and architecture.</h1>
+ <div class="hero"><div><div class="hero-id"><img class="portrait" src="assets/rajeev-192.png" alt="Rajeev Arora" width="64" height="64"><div class="eyebrow">Karmaviśva · कर्मविश्व <span>· The world of work of Rajeev Arora</span></div></div><h1 class="serif">Forty-plus years of systems, strategy and architecture.</h1>
   <p>From MRP systems at a truck maker in 1981 to cloud, digital health and AI. Every engagement, project, technology and stakeholder, in one place you can filter, explore and trace.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="on" data-view="explore">Explore the map</button><button data-view="lineage">Trace a lineage</button><button data-view="timeline">See the timeline</button><button data-view="advisory">Work with me →</button></div></div>
   <div class="preview"><canvas id="pv"></canvas><div class="cap">What is on the map: projects linked to sectors, roles and practices</div></div></div>
@@ -491,8 +498,9 @@ function proofChip([k,v]){
 }
 function renderAdvisory(){
  const A=ADV,el=document.getElementById("v-advisory");if(!A.offers){el.innerHTML="";return}
- el.innerHTML=`<div class="lenshead"><div class="eyebrow">${esc(A.eyebrow)}</div><h2 class="serif" style="font-size:34px">${esc(A.headline)}</h2><p>${esc(A.pitch)}</p>
+ el.innerHTML=`<div class="advhead"><div class="lenshead"><div class="eyebrow">${esc(A.eyebrow)}</div><h2 class="serif" style="font-size:34px">${esc(A.headline)}</h2><p>${esc(A.pitch)}</p>
  <a class="cta" href="${esc(A.contact.linkedin)}" target="_blank" rel="noopener">Talk to me on LinkedIn ↗</a> <span class="muted" style="margin-left:8px">${esc(A.contact.text)}</span></div>
+ <img class="portrait" src="assets/rajeev-512.png" alt="Rajeev Arora" width="170" height="170"></div>
  <h3 class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 10px">How I can help</h3>
  <div class="offers">${A.offers.map(o=>`<div class="panel"><h4>${esc(o.name)}</h4><p>${esc(o.what)}</p><p class="when">When: ${esc(o.when)}</p><div class="chips" style="margin-top:8px">${o.proof.map(proofChip).join("")}</div></div>`).join("")}</div>
  <h3 class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px">Ways to engage</h3>
